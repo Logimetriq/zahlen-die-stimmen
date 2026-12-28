@@ -37,7 +37,14 @@ Bei einem fehlenden Abschluss kann Power BI über die inaktive Beziehung einen l
 
 Legen Sie benannte DAX-Measures einzeln über **Neues Measure** an. Beim Abschnitt über CALCULATE legen Sie zuerst `Bestellanzahl` aus Datei 14-20 und `Bekannte Abschlüsse` aus Datei 14-21 an, dann bearbeiten Sie die Dateien 14-03 bis 14-05. Ausdrücke ohne Namen sind Beispiele für den rechten Teil einer Measure-Formel. Die Datei 14-18 führen Sie in der **DAX-Abfrageansicht** aus.
 
-Die Ausdrücke in 14-16 und 14-17 benötigen die im Kapitel beschriebene Modellkopie mit durchgehendem Kalender. Die beiden letzten DAX-Dateien aus Kapitel 15 enthalten Tabellenregeln für die Rolle `OPS_FRANKFURT`.
+Die beiden letzten DAX-Dateien aus Kapitel 15 enthalten Tabellenregeln für die Rolle `OPS_FRANKFURT`.
+
+### Kalenderprobe für Kapitel 14
+
+1. Kopieren Sie den gesamten Ordner `projekt/` und öffnen Sie das Projekt in der Kopie.
+2. Ersetzen Sie im Power-Query-Editor unter **Erweiterter Editor** den Inhalt von `m04 dim_date` durch `kapitel-14-code/kalenderprobe-dim_date.m` und den Inhalt von `m04 fact_orders` durch `kapitel-14-code/kalenderprobe-fact_orders.m`.
+3. Übernehmen Sie die Änderungen und markieren Sie `m04 dim_date` als Datumstabelle mit `calendar_date`. `received_date` bleibt aktiv, `processed_date` inaktiv.
+4. Prüfen Sie die Beträge mit einem Datumsfilter für den 14., 15. und 16. September. Für die Beispiele 14-16 und 14-17 legen Sie in der Kopie zwei Measures an, etwa `Seit Monatsbeginn` und `Vortag`. Verwenden Sie jeweils den Ausdruck aus der Datei als Formel.
 
 ## Rollen testen
 
