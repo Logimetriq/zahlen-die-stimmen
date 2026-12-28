@@ -31,7 +31,7 @@ Bei der ersten Aktualisierung fragt Power BI zweimal nach:
 
 Danach zeigt die Seite die Werte aus Kapitel 15: vier angenommene Bestellungen, vier bekannte Abschlüsse, 1.000 EUR Bestellbetrag, 75 Minuten mittlere Bearbeitungsdauer, zwei von vier über 60 Minuten und eine von zwei Bestandszeilen bewertet. Der bekannte Teilwert beträgt 1.000 EUR. Der vollständige Wert ist unbekannt.
 
-Bei einem fehlenden Abschluss kann Power BI über die inaktive Beziehung einen leeren Kalendereintrag ergänzen. Der Seitenfilter **Kalendertag ist nicht leer** hält den Stichtag für die Bestandsanzeige eindeutig. Eine Bestellung ohne Abschluss bleibt über ihren Annahmetag sichtbar.
+Bei einem fehlenden Abschluss kann Power BI über die inaktive Beziehung einen leeren Kalendereintrag ergänzen. Der Seitenfilter **Kalendertag ist nicht blank** hält den Stichtag für die Bestandsanzeige eindeutig. Eine Bestellung ohne Abschluss bleibt über ihren Annahmetag sichtbar.
 
 ## Codeblöcke verwenden
 
