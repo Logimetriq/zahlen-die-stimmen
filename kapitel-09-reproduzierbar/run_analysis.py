@@ -37,6 +37,10 @@ def main(config_file):
         logging.warning("%s von %s Beständen ohne Preis; siehe exceptions.csv.",
                         missing, len(valued))
         logging.warning("Vollständiger Wert unbekannt.")
+    without_completion = int(data["orders"]["processed_at"].isna().sum())
+    if without_completion > 0:
+        logging.warning("%s von %s Bestellungen ohne bekannten Abschluss; siehe orders.csv.",
+                        without_completion, len(data["orders"]))
     write_outputs(data, selected, valued, output_dir)
     files = [HERE / "analysis.py", HERE / "run_analysis.py", HERE / "test_analysis.py",
              HERE / "../requirements.txt", config_file,

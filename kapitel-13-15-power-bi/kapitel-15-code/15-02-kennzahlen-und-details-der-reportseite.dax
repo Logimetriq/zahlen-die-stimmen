@@ -1,4 +1,15 @@
-// Kapitel 15 · Abschnitt „Kennzahlen und Details der Reportseite aufbauen“ · Codeblock 2
+// Kapitel 15 · Lagervergleich und einzelne Fälle
+
+Bearbeitungsstand =
+IF(
+    [Bestellanzahl] > 0,
+    IF(
+        [Bekannte Abschlüsse] = [Bestellanzahl],
+        "abgeschlossen",
+        "Abschluss nicht bekannt"
+    ),
+    BLANK()
+)
 
 Beobachtete Stück =
 IF(
@@ -11,8 +22,11 @@ Bewertung Detail =
 IF(
     [Bestandsbeobachtungen] > 0,
     IF(
-        [Bewertete Bestandsbeobachtungen] = [Bestandsbeobachtungen],
-        "Bewertet: " & FORMAT([Bekannter Bestandswert], "#,0.00") & " EUR",
+        [Bewertete Bestandsbeobachtungen]
+            = [Bestandsbeobachtungen],
+        "Bewertet: "
+            & FORMAT([Bekannter Bestandswert], "#,0.00")
+            & " EUR",
         "Preis fehlt; Wert unbekannt"
     ),
     BLANK()

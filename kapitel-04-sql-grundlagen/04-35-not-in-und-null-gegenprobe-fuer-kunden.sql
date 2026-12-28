@@ -3,5 +3,7 @@
 
 SELECT customer_id
 FROM customer_check_customers
-WHERE customer_id NOT IN (SELECT customer_id FROM customer_check_orders)
+WHERE customer_id NOT IN (
+  SELECT customer_id FROM customer_check_orders
+)
 ORDER BY customer_id;

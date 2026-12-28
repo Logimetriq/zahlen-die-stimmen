@@ -15,14 +15,14 @@ Unter Windows am besten in einen kurzen Ordner entpacken, etwa `C:\zds`. Sehr la
 | --- | --- | --- |
 | `daten/` | alle | Die Tabellen des durchgehenden Falls als CSV: Bestellungen, Bestände, Preisrevisionen, Kunden, Lager, Produkte; in `pruefdaten/` die kleinen Kontrolltabellen |
 | `einrichtung/` | 4–6 | `postgresql-setup.sql` legt alle Tabellen und Ansichten in einem Schritt an |
-| `kapitel-04-sql-grundlagen/` | 4 | alle 38 SQL-Abfragen des Kapitels |
+| `kapitel-04-sql-grundlagen/` | 4 | alle 39 SQL-Abfragen des Kapitels |
 | `kapitel-05-sql-komplex/` | 5 | CTEs, Window Functions und Zeitstände; Abfragen, die das Buch in Teilen zeigt, liegen hier vollständig vor |
 | `kapitel-06-sql-performance/` | 6 | Vorbereitung mit 100.000 erzeugten Bestellungen und die Abfragen für `EXPLAIN` |
 | `kapitel-07-python-import/` | 7 | Notebook und die CSV-Dateien des Kapitels |
 | `kapitel-08-pandas/` | 8 | Notebook mit allen Transformationen und den Diagrammen aus Abbildung 8.1 und 8.2 |
 | `kapitel-09-reproduzierbar/` | 9 | vollständiges Programm: `analysis.py`, `run_analysis.py`, Tests, Konfigurationen, Vergleich zweier Läufe |
 | `kapitel-10-reconciliation/` | 10 | Prüfscript `run_checks.py` mit unabhängigem Soll |
-| `kapitel-11-datenmodelle/` | 11 | kleines Star Schema in SQLite und die beiden Abfragen |
+| `kapitel-11-datenmodelle/` | 11 | kleines Star Schema in SQLite und die drei Abfragen |
 | `kapitel-12-sql-modelle/` | 12 | Quelltabellen, Modellversion 1.0, Änderung auf 1.1 und Consumer-Abfragen |
 | `kapitel-13-15-power-bi/` | 13–15 | Power-BI-Projekt (Operationsbericht) und alle Power-Query- und DAX-Blöcke als Dateien |
 
@@ -51,7 +51,7 @@ Sie brauchen nur die Werkzeuge der Kapitel, die Sie nachvollziehen möchten:
 | SQLite | [sqlite.org/download.html](https://www.sqlite.org/download.html) | Nur für Kapitel 11: die „command-line tools“ entpacken. Alternativ jedes SQLite-Programm, etwa DB Browser for SQLite. |
 | Power BI Desktop | Microsoft Store | Nur für Kapitel 13 bis 15, nur unter Windows. |
 
-Findet die Eingabeaufforderung `psql` nicht, liegt das Programm unter Windows meist in `C:\Program Files\PostgreSQL\16\bin`. Sie können diesen Ordner zur Umgebungsvariablen `PATH` hinzufügen oder die SQL-Dateien stattdessen in pgAdmin öffnen und ausführen.
+Findet die Eingabeaufforderung `psql` nicht, liegt das Programm unter Windows meist in `C:\Program Files\PostgreSQL\16\bin`. Fügen Sie diesen Ordner zur Umgebungsvariablen `PATH` hinzu oder rufen Sie die Programme mit ihrem vollständigen Pfad auf.
 
 ## Einrichtung
 
@@ -64,7 +64,7 @@ createdb -U postgres zahlen_die_stimmen
 psql -U postgres -d zahlen_die_stimmen -f einrichtung/postgresql-setup.sql
 ```
 
-Beide Befehle fragen nach dem Kennwort des Benutzers `postgres`. Wer mit einem eigenen PostgreSQL-Benutzer arbeitet, setzt dessen Namen hinter `-U`. In pgAdmin: Datenbank `zahlen_die_stimmen` anlegen, dann das **Query Tool** öffnen, die Datei laden und ausführen.
+Beide Befehle fragen nach dem Kennwort des Benutzers `postgres`. Wer mit einem eigenen PostgreSQL-Benutzer arbeitet, setzt dessen Namen hinter `-U`. Das Einrichtungsskript verwendet die psql-Befehle `\set` und `\copy`. Führen Sie es mit `psql` aus. Das Query Tool von pgAdmin versteht diese Befehle nicht.
 
 Die Tabellen liegen im Schema `b2b`; die Datenbank findet sie automatisch, Sie können also wie im Buch `FROM orders` schreiben. Danach lässt sich jede Datei eines Kapitels ausführen, zum Beispiel:
 
@@ -72,7 +72,7 @@ Die Tabellen liegen im Schema `b2b`; die Datenbank findet sie automatisch, Sie k
 psql -U postgres -d zahlen_die_stimmen -f kapitel-04-sql-grundlagen/04-07-on-versus-where-paarbildung-und.sql
 ```
 
-Sie können die Dateien ebenso in pgAdmin oder DBeaver öffnen und dort ausführen.
+Reine SQL-Abfragen wie im Beispiel können Sie anschließend auch im Query Tool von pgAdmin oder in DBeaver ausführen. Für Dateien mit psql-Befehlen verwenden Sie weiterhin `psql`.
 
 **2. Python (Kapitel 7 bis 10)**
 
@@ -100,12 +100,13 @@ In Jupyter das Notebook im Ordner des Kapitels öffnen und die Zellen von oben n
 
 **3. SQLite (Kapitel 11)**
 
-Im Ordner `kapitel-11-datenmodelle` zuerst das Modell anlegen, dann die beiden Abfragen ausführen:
+Im Ordner `kapitel-11-datenmodelle` zuerst das Modell anlegen, dann die drei Abfragen ausführen:
 
 ```text
 sqlite3 modell.db ".read 11-00-modell.sql"
 sqlite3 modell.db ".read 11-01-den-falschen-direktjoin-nachvollziehen.sql"
 sqlite3 modell.db ".read 11-02-getrennt-aggregieren-und-erst-danach.sql"
+sqlite3 modell.db ".read 11-03-niemand-darf-verloren-gehen.sql"
 ```
 
 Diese Schreibweise funktioniert in PowerShell, cmd und unter macOS/Linux. Je nach SQLite-Version erscheinen Summen als `300.0` statt `300`; der Wert ist derselbe.

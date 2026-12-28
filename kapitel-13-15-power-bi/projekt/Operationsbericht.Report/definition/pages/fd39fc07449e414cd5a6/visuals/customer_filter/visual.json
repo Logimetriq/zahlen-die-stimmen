@@ -27,9 +27,9 @@
                 }
               },
               "queryRef": "m04 dim_customer.customer_name",
-              "nativeQueryRef": "Kunde – filtert nur Bestellungen",
+              "nativeQueryRef": "Kunde (filtert nur Bestellungen)",
               "active": true,
-              "displayName": "Kunde – filtert nur Bestellungen"
+              "displayName": "Kunde (filtert nur Bestellungen)"
             }
           ]
         }
@@ -89,7 +89,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Kunde – filtert nur Bestellungen'"
+                  "Value": "'Kunde (filtert nur Bestellungen)'"
                 }
               }
             }

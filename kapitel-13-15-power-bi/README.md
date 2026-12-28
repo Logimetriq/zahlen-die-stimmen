@@ -1,6 +1,6 @@
 # Kapitel 13 bis 15 · Power BI
 
-Der Ordner `projekt/` enthält den fertigen **Operationsbericht** im Stand von Kapitel 15: Semantic Model mit Beziehungen und Measures, die Reportseite und die beiden Rollen für Row-Level Security. In `kapitel-13-code/`, `kapitel-14-code/` und `kapitel-15-code/` stehen alle Power-Query- und DAX-Blöcke des Buchs als einzelne Dateien.
+Der Ordner `projekt/` enthält den fertigen **Operationsbericht** im Stand von Kapitel 15: Semantic Model mit Beziehungen und Measures, die Berichtsseite und die beiden Rollen für Row-Level Security. In `kapitel-13-code/`, `kapitel-14-code/` und `kapitel-15-code/` stehen alle Power-Query- und DAX-Blöcke des Buchs als einzelne Dateien.
 
 ## Voraussetzungen
 
@@ -8,16 +8,16 @@ Der Ordner `projekt/` enthält den fertigen **Operationsbericht** im Stand von K
 - PostgreSQL mit der Datenbank aus der Einrichtung und den drei Schritten aus Kapitel 12:
 
 ```text
-psql -d zahlen_die_stimmen -f kapitel-12-sql-modelle/12-00-quelltabellen.sql
-psql -d zahlen_die_stimmen -f kapitel-12-sql-modelle/12-01-modelle-v1.sql
-psql -d zahlen_die_stimmen -f kapitel-12-sql-modelle/12-02-aenderung-v1-1.sql
+psql -U postgres -d zahlen_die_stimmen -f kapitel-12-sql-modelle/12-00-quelltabellen.sql
+psql -U postgres -d zahlen_die_stimmen -f kapitel-12-sql-modelle/12-01-modelle-v1.sql
+psql -U postgres -d zahlen_die_stimmen -f kapitel-12-sql-modelle/12-02-aenderung-v1-1.sql
 ```
 
 ## Öffnen und verbinden
 
 1. Falls Ihre Power-BI-Version Projektdateien noch als Vorschaufeature führt: unter **Datei → Optionen und Einstellungen → Optionen → Vorschaufeatures** die Option **Power BI-Projektdateien (.pbip)** aktivieren.
 2. `projekt/Operationsbericht.pbip` öffnen.
-3. Unter **Transformieren → Parameter bearbeiten** prüfen:
+3. Unter **Start → Daten transformieren → Parameter bearbeiten** prüfen:
    - `Server`: voreingestellt `localhost:5432`; anpassen, wenn Ihr PostgreSQL einen anderen Port verwendet
    - `Database`: voreingestellt `zahlen_die_stimmen`
 4. **Aktualisieren** wählen und die Anmeldedaten Ihrer PostgreSQL-Datenbank eingeben (Datenbank-Anmeldung, etwa Benutzer `postgres`).
@@ -29,7 +29,15 @@ Bei der ersten Aktualisierung fragt Power BI zweimal nach:
 
 Öffnet Power BI nach dem Laden eine Startansicht, führt **Esc** oder ein Klick auf die Berichtsansicht links zurück zur Seite.
 
-Danach zeigt die Seite die Werte aus Kapitel 15: vier Bestellungen mit 1.000 EUR, mittlere Bearbeitungsdauer 75 Minuten, Bestandsbewertung 1 von 2 Zeilen, bekannter Teilwert 1.000 EUR, vollständiger Wert unbekannt.
+Danach zeigt die Seite die Werte aus Kapitel 15: vier angenommene Bestellungen, vier bekannte Abschlüsse, 1.000 EUR Bestellbetrag, 75 Minuten mittlere Bearbeitungsdauer, zwei von vier über 60 Minuten und eine von zwei Bestandszeilen bewertet. Der bekannte Teilwert beträgt 1.000 EUR. Der vollständige Wert ist unbekannt.
+
+Bei einem fehlenden Abschluss kann Power BI über die inaktive Beziehung einen leeren Kalendereintrag ergänzen. Der Seitenfilter **Kalendertag ist nicht leer** hält den Stichtag für die Bestandsanzeige eindeutig. Eine Bestellung ohne Abschluss bleibt über ihren Annahmetag sichtbar.
+
+## Codeblöcke verwenden
+
+Legen Sie benannte DAX-Measures einzeln über **Neues Measure** an. Beim Abschnitt über CALCULATE legen Sie zuerst `Bestellanzahl` aus Datei 14-20 und `Bekannte Abschlüsse` aus Datei 14-21 an, dann bearbeiten Sie die Dateien 14-03 bis 14-05. Ausdrücke ohne Namen sind Beispiele für den rechten Teil einer Measure-Formel. Die Datei 14-18 führen Sie in der **DAX-Abfrageansicht** aus.
+
+Die Ausdrücke in 14-16 und 14-17 benötigen die im Kapitel beschriebene Modellkopie mit durchgehendem Kalender. Die beiden letzten DAX-Dateien aus Kapitel 15 enthalten Tabellenregeln für die Rolle `OPS_FRANKFURT`.
 
 ## Rollen testen
 

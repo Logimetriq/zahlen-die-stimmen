@@ -27,23 +27,23 @@ table 'm04 fact_inventory_snapshots'
 		lineageTag: e6c5b27f-4a4f-593e-9f21-c3f383834fab
 
 	measure Bewertungsumfang = IF(ISBLANK([Bestandsbeobachtungen]), "Stichtag nicht eindeutig", IF([Bestandsbeobachtungen] = 0, "Keine Bestandsbeobachtung; Abdeckung nicht definiert", FORMAT([Bewertete Bestandsbeobachtungen], "0") & " von " & FORMAT([Bestandsbeobachtungen], "0") & " beobachteten Zeilen bewertet; " & IF([Bewertete Bestandsbeobachtungen] = [Bestandsbeobachtungen], "COMPLETE für beobachtete Auswahl", "LIMITED für beobachtete Auswahl")))
-		displayFolder: Reportdarstellung
+		displayFolder: Berichtsdarstellung
 		lineageTag: e4abf24b-44dd-518c-ac74-212131917127
 
-	measure 'Bekannter Wert Anzeige' = IF(ISBLANK([Bekannter Bestandswert]), "Bekannter Wert: unbekannt", "Bekannter Wert: " & FORMAT([Bekannter Bestandswert], "#,0.00") & " EUR")
-		displayFolder: Reportdarstellung
+	measure 'Bekannter Wert Anzeige' = IF(ISBLANK([Bekannter Bestandswert]), "Bekannter Wert: keiner", "Bekannter Wert: " & FORMAT([Bekannter Bestandswert], "#,0.00") & " EUR")
+		displayFolder: Berichtsdarstellung
 		lineageTag: 7b57127e-c825-5b1c-867b-505441cde1f5
 
 	measure 'Vollwert Anzeige' = IF(ISBLANK([Vollständiger Bestandswert]), "Vollständiger Wert: unbekannt", "Vollständiger Wert: " & FORMAT([Vollständiger Bestandswert], "#,0.00") & " EUR")
-		displayFolder: Reportdarstellung
+		displayFolder: Berichtsdarstellung
 		lineageTag: 8d2d9c16-b59d-538c-b24d-f130f317a36b
 
 	measure 'Beobachtete Stück' = IF([Bestandsbeobachtungen] > 0, SUM('m04 fact_inventory_snapshots'[quantity]), BLANK())
-		displayFolder: Reportdarstellung
+		displayFolder: Berichtsdarstellung
 		lineageTag: c94abf9e-32c5-5213-b46c-0cbba8cfd90a
 
 	measure 'Bewertung Detail' = IF([Bestandsbeobachtungen] > 0, IF([Bewertete Bestandsbeobachtungen] = [Bestandsbeobachtungen], "Bewertet: " & FORMAT([Bekannter Bestandswert], "#,0.00") & " EUR", "Preis fehlt; Wert unbekannt"), BLANK())
-		displayFolder: Reportdarstellung
+		displayFolder: Berichtsdarstellung
 		lineageTag: 3eac86f5-2569-53fd-a1a6-1b12ee3527eb
 
 	column warehouse_id

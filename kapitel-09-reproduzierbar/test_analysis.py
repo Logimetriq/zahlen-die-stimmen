@@ -1,6 +1,7 @@
 """One plain function test path. Expectations fixed before transform/text."""
 from pathlib import Path
 import json
+import tempfile
 import pandas as pd
 from analysis import load_data, select_prices, value_inventory, check_data
 
@@ -141,10 +142,27 @@ def test_new_condition():
     require(before["product_id"].tolist() == [201], "Neue Bedingung: keine verfrühte Verfügbarkeit")
 
 
+def test_order_without_completion():
+    source = HERE / "../kapitel-07-python-import/orders.csv"
+    table = pd.read_csv(source, dtype="string", keep_default_na=False)
+    table.loc[table["order_id"] == "4714", "processed_at"] = ""
+    with tempfile.TemporaryDirectory() as folder:
+        orders_file = Path(folder) / "orders.csv"
+        table.to_csv(orders_file, index=False)
+        data = load_data(HERE / "../daten", orders_file)
+    check_data(data, EARLY, "EUR")
+    orders = data["orders"]
+    require(orders["order_id"].tolist() == [4711, 4712, 4713, 4714],
+            "Bestellung ohne Abschluss verloren")
+    require(orders["duration_min"].isna().tolist() == [False, False, False, True],
+            "Dauer ohne Abschluss muss fehlen")
+    require(orders["duration_min"].mean() == 60, "Mittel der bekannten Dauern")
+
+
 def run_tests():
     tests = [test_reference, test_boundary, test_late_revision, test_duplicate_price,
              test_unknown_product, test_duplicate_inventory, test_weak_count, test_scale,
-             test_new_condition]
+             test_new_condition, test_order_without_completion]
     results = []
     for test in tests:
         test()
