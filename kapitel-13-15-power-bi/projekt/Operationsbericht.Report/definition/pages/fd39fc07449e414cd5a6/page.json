@@ -18,6 +18,11 @@
     },
     {
       "source": "order_details",
+      "target": "warehouse_comparison",
+      "type": "NoFilter"
+    },
+    {
+      "source": "order_details",
       "target": "inventory_details",
       "type": "NoFilter"
     }

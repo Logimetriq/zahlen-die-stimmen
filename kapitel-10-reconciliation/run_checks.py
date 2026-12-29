@@ -138,11 +138,15 @@ def check(soll, actual, contract, kind):
     invalid_types = []
     range_flags = []
     for row in actual:
+        # Completion may still be unknown at the cutoff; then completion time and duration are missing together.
+        open_order = kind == "orders" and row["processed_at"] is None and row["duration_min"] is None
         for ref, allowed in soll["references"].items():
             if ref in row and row[ref] not in allowed:
                 invalid_refs.append({"keys":[row[k] for k in keys], "field":ref, "value":row[ref]})
         for field in fields:
             if row[field] is None:
+                if open_order and field == "duration_min":
+                    continue
                 if kind == "orders" or field in {"quantity", "currency"}:
                     invalid_types.append(field)
             elif field in NUMERIC:
@@ -157,6 +161,8 @@ def check(soll, actual, contract, kind):
                     invalid_types.append(field)
         parsed_times = {}
         for field in time_fields:
+            if open_order and field == "processed_at":
+                continue
             try:
                 parsed_times[field] = instant(row[field])
             except (ValueError, TypeError, AttributeError):
@@ -265,18 +271,20 @@ def main():
     scenarios["sql_python_agreement"] = {"status":"PASS" if all(row["status"] == "matched" for row in paired) else "FAIL", "details":paired}
     paired_inventory = detail(sql_inv,py_inv,INV_KEYS,INV_FIELDS)
     scenarios["sql_python_inventory_agreement"] = {"status":"PASS" if all(row["status"] == "matched" for row in paired_inventory) else "FAIL", "details":paired_inventory}
+    # Fault cases start from the hash-checked SQL export, so a faulty Python run cannot distort them.
+    base_orders, base_inventory = sql_orders, sql_inv
     variants = {}
     for name in ["false_identity","false_assignment","fanout","missing_population","scaling100","later_revision","unknown_reference"]:
-        variants[name] = copy.deepcopy(py_orders)
+        variants[name] = copy.deepcopy(base_orders)
     variants["false_identity"][-1]["order_id"] = "4799"
     variants["false_assignment"][0]["order_amount_eur"], variants["false_assignment"][1]["order_amount_eur"] = "200.00", "100.00"
-    variants["fanout"].append(copy.deepcopy(py_orders[1]))
+    variants["fanout"].append(copy.deepcopy(base_orders[1]))
     variants["missing_population"].pop()
     variants["scaling100"][0]["order_amount_eur"] = "10000.00"
     variants["later_revision"][2].update(revision_id="2", duration_min="90.00", available_at="2026-09-16T10:00:00Z")
     variants["unknown_reference"][0]["product_id"] = "299"
     for name in ["wrong_order_business_day", "wrong_received_day", "naive_available", "invalid_available_type"]:
-        variants[name] = copy.deepcopy(py_orders)
+        variants[name] = copy.deepcopy(base_orders)
     for field in ["event_at", "received_at", "processed_at", "available_at"]:
         variants["wrong_order_business_day"][0][field] = variants["wrong_order_business_day"][0][field].replace("2026-09-14", "2026-09-13")
     variants["wrong_received_day"][0]["received_at"] = "2026-09-13T09:00:00Z"
@@ -285,13 +293,22 @@ def main():
     for name, rows in variants.items():
         scenarios[name] = check(soll, rows, soll["contract"], "orders")
     for name, timestamp in [("same_instant_offset", "2026-09-15T08:00:00+02:00"), ("at_cutoff", "2026-09-15T06:00:00Z")]:
-        rows = copy.deepcopy(py_orders)
+        rows = copy.deepcopy(base_orders)
         rows[0]["available_at"] = timestamp
         scenarios[name] = check(soll, rows, soll["contract"], "orders")
+    open_orders = copy.deepcopy(base_orders)
+    open_orders[-1].update(processed_at=None, duration_min=None)
+    open_soll = copy.deepcopy(soll)
+    open_soll["orders"][-1]["duration_min"] = None
+    scenarios["unknown_completion"] = check(open_soll, open_orders, soll["contract"], "orders")
+    scenarios["unknown_completion_unexpected"] = check(soll, open_orders, soll["contract"], "orders")
+    invalid_completion = copy.deepcopy(open_orders)
+    invalid_completion[-1]["processed_at"] = "not-a-time"
+    scenarios["invalid_completion"] = check(open_soll, invalid_completion, soll["contract"], "orders")
     both_wrong = variants["false_assignment"]
     scenarios["both_wrong_technical_agreement"] = {"status":"PASS", "details":detail(both_wrong,copy.deepcopy(both_wrong),ORDER_KEYS,ORDER_FIELDS)}
     scenarios["both_wrong_fachlich"] = check(soll,both_wrong,soll["contract"],"orders")
-    scaled_inventory = copy.deepcopy(py_inv)
+    scaled_inventory = copy.deepcopy(base_inventory)
     scaled_inventory[0].update(price="10000.00",value_eur="100000.00")
     scenarios["price_scaling100"] = check(soll,scaled_inventory,soll["inventory_contract"],"inventory")
     scenarios["empty_population"] = check(soll,[],soll["contract"],"orders")
@@ -300,7 +317,7 @@ def main():
     scenarios["cutoff12"] = check(soll,py_inv,later,"inventory")
     scenarios["both_cutoff12_sql"] = check(soll,sql_inv,later,"inventory")
     scenarios["both_cutoff12_python"] = check(soll,py_inv,later,"inventory")
-    missing_zero = copy.deepcopy(py_inv)
+    missing_zero = copy.deepcopy(base_inventory)
     missing_zero[1].update(price="0",value_eur="0")
     scenarios["missing_not_zero"] = check(soll,missing_zero,soll["inventory_contract"],"inventory")
     scenarios["rounding_probe"] = {"status":"PASS", "checks":{
@@ -313,15 +330,21 @@ def main():
         expected_status[name] = "FAIL"
     expected_status.update(sql_python_inventory_agreement="PASS",both_wrong_technical_agreement="PASS",both_wrong_fachlich="FAIL",price_scaling100="FAIL",empty_population="FAIL",both_cutoff12_sql="NOT_COMPARABLE",both_cutoff12_python="NOT_COMPARABLE")
     expected_status.update(same_instant_offset="PASS", at_cutoff="PASS")
+    expected_status.update(unknown_completion="PASS", unknown_completion_unexpected="FAIL", invalid_completion="FAIL")
+    def entry(name, purpose):
+        return next((row for row in scenarios[name]["report"] if row["purpose"] == purpose), None)
     checks = {name:scenarios[name]["status"] == status for name,status in expected_status.items()}
     checks["rounding_decisions"] = all(scenarios["rounding_probe"]["checks"].values())
-    checks["same_count_sum_false_identity"] = scenarios["false_identity"]["report"][4]["status"] == "PASS"
-    checks["same_count_sum_false_assignment"] = scenarios["false_assignment"]["report"][4]["status"] == "PASS"
+    checks["same_count_sum_false_identity"] = entry("false_identity", "aggregate_diagnostic")["status"] == "PASS"
+    checks["same_count_sum_false_assignment"] = entry("false_assignment", "aggregate_diagnostic")["status"] == "PASS"
     checks["complete_outer_statuses"] = {row["status"] for row in scenarios["false_identity"]["details"]} == {"matched","missing","unexpected"}
     for name, field in [("wrong_order_business_day", "event_at_outside_business_date"), ("wrong_received_day", "received_at_outside_business_date")]:
-        checks[name + "_diagnosed"] = field in scenarios[name]["report"][1]["finding"]["range_flags"]
+        checks[name + "_diagnosed"] = field in entry(name, "schema_keys_references")["finding"]["range_flags"]
     for name in ["naive_available", "invalid_available_type"]:
-        checks[name + "_diagnosed"] = "available_at" in scenarios[name]["report"][1]["finding"]["invalid_types"]
+        checks[name + "_diagnosed"] = "available_at" in entry(name, "schema_keys_references")["finding"]["invalid_types"]
+    checks["unknown_completion_diagnosed"] = [row["mismatch_fields"] for row in scenarios["unknown_completion_unexpected"]["details"]
+                                              if row["status"] != "matched"] == [["duration_min"]]
+    checks["invalid_completion_diagnosed"] = "processed_at" in entry("invalid_completion", "schema_keys_references")["finding"]["invalid_types"]
     if args.output_dir is not None and args.output in {name+".json" for name in scenarios}:
         parser.error("--output must differ from every scenario file name")
     out.mkdir(parents=True, exist_ok=args.output_dir is None)
@@ -344,7 +367,8 @@ def main():
     report_path.write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+"\n",encoding="utf-8",newline="\n")
     print(json.dumps({"result":evidence["result"],"checks":checks,"statuses":{name:r["status"] for name,r in scenarios.items()}},indent=2))
     if not all(checks.values()):
-        raise AssertionError("Control outcomes differ from independently fixed expectations")
+        sys.exit("Abgleich nicht bestanden: " + ", ".join(name for name, ok in checks.items() if not ok)
+                 + ". Einzelheiten stehen in den Ergebnisdateien.")
 
 if __name__ == "__main__":
     main()

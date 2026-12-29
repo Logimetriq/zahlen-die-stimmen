@@ -28,7 +28,7 @@
               },
               "queryRef": "m04 fact_inventory_snapshots.Bewertungsumfang",
               "nativeQueryRef": "Bewertungsumfang",
-              "displayName": "Bewertungsumfang"
+              "displayName": "Bewertung"
             },
             {
               "field": {
@@ -43,7 +43,7 @@
               },
               "queryRef": "m04 fact_inventory_snapshots.Bekannter Wert Anzeige",
               "nativeQueryRef": "Bekannter Wert Anzeige",
-              "displayName": "Bekannter Wert Anzeige"
+              "displayName": "Bekannter Wert"
             },
             {
               "field": {
@@ -58,7 +58,7 @@
               },
               "queryRef": "m04 fact_inventory_snapshots.Vollwert Anzeige",
               "nativeQueryRef": "Vollwert Anzeige",
-              "displayName": "Vollwert Anzeige"
+              "displayName": "Vollständiger Wert"
             }
           ]
         }
@@ -126,7 +126,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bewertung der beobachteten Bestände am 14.09.2026'"
+                  "Value": "'Bewertung der Bestände am 14.09.2026'"
                 }
               }
             },
