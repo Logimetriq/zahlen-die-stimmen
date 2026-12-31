@@ -21,7 +21,7 @@ Unter Windows am besten in einen kurzen Ordner entpacken, etwa `C:\zds`. Sehr la
 | `kapitel-07-python-import/` | 7 | Notebook und die CSV-Dateien des Kapitels |
 | `kapitel-08-pandas/` | 8 | Notebook mit allen Transformationen und den Diagrammen aus Abbildung 8.1 und 8.2 |
 | `kapitel-09-reproduzierbar/` | 9 | vollständiges Programm: `analysis.py`, `run_analysis.py`, Tests, Konfigurationen, Vergleich zweier Läufe |
-| `kapitel-10-reconciliation/` | 10 | Prüfscript `run_checks.py` mit unabhängigem Soll |
+| `kapitel-10-reconciliation/` | 10 | Prüfscript `run_checks.py` mit unabhängigem Soll und `10-01-abgleich-in-pandas.py` mit dem Beispiel aus dem Abschnitt „Der Abgleich in pandas“ |
 | `kapitel-11-datenmodelle/` | 11 | kleines Star Schema in SQLite und die drei Abfragen |
 | `kapitel-12-sql-modelle/` | 12 | Quelltabellen, Modellversion 1.0, Änderung auf 1.1 und Consumer-Abfragen |
 | `kapitel-13-15-power-bi/` | 13–15 | Power-BI-Projekt (Operationsbericht) und alle Power-Query- und DAX-Blöcke als Dateien |
