@@ -99,6 +99,21 @@
               "queryRef": "Sum(m04 fact_orders.duration_min)",
               "nativeQueryRef": "Dauer min",
               "displayName": "Dauer min"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "m04 fact_orders"
+                    }
+                  },
+                  "Property": "Bearbeitungsstand"
+                }
+              },
+              "queryRef": "m04 fact_orders.Bearbeitungsstand",
+              "nativeQueryRef": "Bearbeitungsstand",
+              "displayName": "Bearbeitungsstand"
             }
           ]
         }
@@ -166,7 +181,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Bestellungen – Dauer über 60 min nachverfolgen'"
+                  "Value": "'Bestellungen – fehlende Abschlüsse und lange Dauern prüfen'"
                 }
               }
             },

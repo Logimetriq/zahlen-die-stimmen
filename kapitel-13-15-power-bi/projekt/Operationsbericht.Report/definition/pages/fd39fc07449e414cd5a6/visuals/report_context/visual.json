@@ -27,8 +27,8 @@
                 }
               },
               "queryRef": "m04 fact_orders.Reportstand",
-              "nativeQueryRef": "Reportstand",
-              "displayName": "Reportstand"
+              "nativeQueryRef": "Berichtsstand",
+              "displayName": "Berichtsstand"
             }
           ]
         }
@@ -96,7 +96,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Datenstand und geprüfte Version'"
+                  "Value": "'Stand des Berichts'"
                 }
               }
             },

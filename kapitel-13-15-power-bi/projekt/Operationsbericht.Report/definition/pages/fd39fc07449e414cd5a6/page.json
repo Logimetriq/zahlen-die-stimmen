@@ -4,5 +4,85 @@
   "displayName": "Operations",
   "displayOption": "FitToPage",
   "height": 1100,
-  "width": 1440
+  "width": 1440,
+  "visualInteractions": [
+    {
+      "source": "order_details",
+      "target": "c85272b9dfd48cc0efd3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "order_details",
+      "target": "stock_summary",
+      "type": "NoFilter"
+    },
+    {
+      "source": "order_details",
+      "target": "warehouse_comparison",
+      "type": "NoFilter"
+    },
+    {
+      "source": "order_details",
+      "target": "inventory_details",
+      "type": "NoFilter"
+    }
+  ],
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "309e8d0d01574f12a57a",
+        "displayName": "Kalendertag",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "m04 dim_date"
+              }
+            },
+            "Property": "calendar_date"
+          }
+        },
+        "type": "Advanced",
+        "howCreated": "User",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "m04 dim_date",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Not": {
+                  "Expression": {
+                    "Comparison": {
+                      "ComparisonKind": 0,
+                      "Left": {
+                        "Column": {
+                          "Expression": {
+                            "SourceRef": {
+                              "Source": "d"
+                            }
+                          },
+                          "Property": "calendar_date"
+                        }
+                      },
+                      "Right": {
+                        "Literal": {
+                          "Value": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
 }

@@ -38,6 +38,21 @@
                       "Entity": "m04 fact_orders"
                     }
                   },
+                  "Property": "Bekannte Abschlüsse"
+                }
+              },
+              "queryRef": "m04 fact_orders.Bekannte Abschlüsse",
+              "nativeQueryRef": "Bekannte Abschlüsse",
+              "displayName": "Bekannte Abschlüsse"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "m04 fact_orders"
+                    }
+                  },
                   "Property": "Bestellbetrag"
                 }
               },

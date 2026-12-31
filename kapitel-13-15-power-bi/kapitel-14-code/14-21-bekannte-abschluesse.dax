@@ -1,0 +1,4 @@
+// Kapitel 14 · CALCULATE: den Filterkontext ändern
+
+Bekannte Abschlüsse =
+COALESCE(COUNT('m04 fact_orders'[duration_min]), 0)

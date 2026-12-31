@@ -50,14 +50,16 @@ def value_inventory(inventory, selected_prices, currency):
         raise ValueError("Preisstand: mehr als ein Preis je "
                          "Produkt, Tag und Währung.")
     work = inventory.copy()
-    work["currency"] = pd.Series(currency, index=work.index, dtype="string")
+    work["currency"] = pd.Series(currency, index=work.index,
+                                 dtype="string")
     valued = work.merge(selected_prices, how="left",
         left_on=["product_id", "snapshot_date", "currency"],
         right_on=["product_id", "price_date", "currency"],
         validate="many_to_one", indicator=True)
     valued["value_eur"] = valued["quantity"] * valued["price"]
     valued["price_missing"] = valued["price"].isna()
-    return valued.sort_values(INVENTORY_KEYS).reset_index(drop=True)
+    return (valued.sort_values(INVENTORY_KEYS)
+            .reset_index(drop=True))
 
 
 def check_data(data, cutoff, currency):
@@ -88,8 +90,9 @@ def check_data(data, cutoff, currency):
         raise ValueError("Preise: Produkt-ID fehlt im Produktverzeichnis.")
     if (prices["price"] < 0).any():
         raise ValueError("Preise: negativer Preis nicht vereinbart.")
+    # processed_at may be missing: an order without a known completion stays in the report.
     if orders[["order_id", "revision_id", "order_amount_eur", "available_at",
-               "received_at", "processed_at"]].isna().any().any():
+               "received_at"]].isna().any().any():
         raise ValueError("Bestellungen: Pflichtangabe fehlt.")
     if orders["order_id"].duplicated().any():
         raise ValueError("Bestellungen: vorbereitete Ansicht enthält doppelte Identitäten.")
@@ -98,7 +101,7 @@ def check_data(data, cutoff, currency):
     if (orders["currency"] != currency).any():
         raise ValueError("Bestellungen: Währung passt nicht zum Lauf.")
     if (orders["duration_min"] < 0).any():
-        raise ValueError("Bestellungen: Abschluss liegt vor Eingang.")
+        raise ValueError("Bestellungen: Abschluss liegt vor Annahme.")
 
 
 def write_outputs(data, selected_prices, valued, output_dir):

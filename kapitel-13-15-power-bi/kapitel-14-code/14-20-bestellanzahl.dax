@@ -1,0 +1,4 @@
+// Kapitel 14 · CALCULATE: den Filterkontext ändern
+
+Bestellanzahl =
+COALESCE(COUNTROWS('m04 fact_orders'), 0)

@@ -6,6 +6,12 @@ table 'm04 fact_orders'
 		displayFolder: CH14\Berechnungen
 		lineageTag: 6771bf7c-30c8-5d1d-9e35-ca4d64c67cee
 
+	measure 'Bekannte Abschlüsse' =
+			COALESCE(COUNT('m04 fact_orders'[duration_min]), 0)
+		formatString: 0
+		displayFolder: Bestellungen
+		lineageTag: 1dc5c8a6-cebf-5a22-a85d-9e7a2f7ca94c
+
 	measure Bestellbetrag = IF(COUNTROWS('m04 fact_orders') = 0, 0, IF(COUNT('m04 fact_orders'[order_amount_eur]) = COUNTROWS('m04 fact_orders') && SELECTEDVALUE('m04 fact_orders'[currency]) = "EUR", SUM('m04 fact_orders'[order_amount_eur]), BLANK()))
 		formatString: #,0.00 "EUR"
 		displayFolder: CH14\Berechnungen
@@ -41,8 +47,21 @@ table 'm04 fact_orders'
 		displayFolder: CH14\Berechnungen
 		lineageTag: 863fbcc1-a2cb-5e2a-a488-886ea03e947b
 
-	measure Reportstand = "Quelle: SQL-M04 1.1 / CH11-V1 | Kenntnis: 15.09.2026 06:00 UTC | Report/Modell: 3.0 | Geprüfter Import: 08.10.2026 17:11:41 UTC (kontrollierter Stand)"
-		displayFolder: Reportdarstellung
+	measure 'Bearbeitungsstand' =
+			IF(
+			    [Bestellanzahl] > 0,
+			    IF(
+			        [Bekannte Abschlüsse] = [Bestellanzahl],
+			        "abgeschlossen",
+			        "Abschluss nicht bekannt"
+			    ),
+			    BLANK()
+			)
+		displayFolder: Berichtsdarstellung
+		lineageTag: fb3ff81e-f7e3-5f03-ad15-1bea59305e01
+
+	measure Reportstand = "SQL-Modell: 1.1 | Kenntnisgrenze: 15.09.2026, 06:00 UTC | Power-BI-Modell und Bericht: 3.0 | Zuletzt geladen (Beispiel): 08.10.2026, 17:11:41 UTC"
+		displayFolder: Berichtsdarstellung
 		lineageTag: 36a86f0b-c2a5-4c05-ab4f-0d26fc7cf41f
 
 	column order_id

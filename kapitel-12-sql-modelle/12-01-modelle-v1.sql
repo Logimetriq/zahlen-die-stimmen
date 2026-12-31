@@ -7,9 +7,11 @@ SET search_path TO m04;
 SET TIME ZONE 'UTC';
 CREATE TABLE control_catalog(reference jsonb NOT NULL);
 CREATE VIEW int_order_metrics AS
-SELECT *, (received_at AT TIME ZONE 'UTC')::date AS received_date,
- (processed_at AT TIME ZONE 'UTC')::date AS processed_date,
- EXTRACT(EPOCH FROM processed_at-received_at)/60 AS duration_min
+SELECT *,
+       (received_at AT TIME ZONE 'UTC')::date AS received_date,
+       (processed_at AT TIME ZONE 'UTC')::date AS processed_date,
+       EXTRACT(EPOCH FROM processed_at - received_at) / 60
+         AS duration_min
 FROM src_orders;
 CREATE VIEW int_inventory_valuation AS
 SELECT *, quantity * price AS calculated_value_eur FROM src_inventory;
@@ -22,9 +24,10 @@ ALTER TABLE dim_product ADD PRIMARY KEY(product_id);
 CREATE TABLE dim_date AS
 SELECT calendar_date, to_char(calendar_date,'YYYY-MM') AS calendar_month
 FROM (SELECT received_date AS calendar_date FROM int_order_metrics
- UNION SELECT processed_date FROM int_order_metrics
+ UNION SELECT processed_date FROM int_order_metrics WHERE processed_date IS NOT NULL
  UNION SELECT snapshot_date FROM int_inventory_valuation) d;
 ALTER TABLE dim_date ADD PRIMARY KEY(calendar_date);
+-- processed_at, processed_date and duration_min stay nullable: no known completion yet.
 CREATE TABLE fact_orders AS SELECT * FROM int_order_metrics;
 ALTER TABLE fact_orders ADD PRIMARY KEY(order_id),
  ADD FOREIGN KEY(customer_id) REFERENCES dim_customer,
@@ -36,8 +39,7 @@ ALTER TABLE fact_orders ALTER order_amount_eur SET NOT NULL,
  ALTER revision_id SET NOT NULL, ALTER available_at SET NOT NULL,
  ALTER customer_id SET NOT NULL, ALTER warehouse_id SET NOT NULL,
  ALTER product_id SET NOT NULL, ALTER received_date SET NOT NULL,
- ALTER processed_date SET NOT NULL, ALTER received_at SET NOT NULL,
- ALTER processed_at SET NOT NULL, ALTER duration_min SET NOT NULL,
+ ALTER received_at SET NOT NULL,
  ALTER processing_group SET NOT NULL, ALTER event_at SET NOT NULL,
  ALTER currency SET NOT NULL, ADD CHECK(currency='EUR'),
  ADD CHECK(processed_at>=received_at), ADD CHECK(duration_min>=0),
@@ -54,25 +56,37 @@ ALTER TABLE fact_inventory_snapshots
  ALTER quantity SET NOT NULL, ALTER currency SET NOT NULL, ADD CHECK(currency='EUR');
 CREATE VIEW operations_summary AS
 WITH o AS (
- SELECT warehouse_id,product_id,received_date AS analysis_date,
- COUNT(*) AS order_count,SUM(order_amount_eur) AS order_amount_eur,
- SUM(duration_min) AS duration_sum_min,COUNT(duration_min) AS duration_count
- FROM fact_orders GROUP BY warehouse_id,product_id,received_date
+  SELECT warehouse_id, product_id,
+         received_date AS analysis_date,
+         COUNT(*) AS order_count,
+         SUM(order_amount_eur) AS order_amount_eur,
+         SUM(duration_min) AS duration_sum_min,
+         COUNT(duration_min) AS duration_count
+  FROM fact_orders
+  GROUP BY warehouse_id, product_id, received_date
 ), i AS (
- SELECT warehouse_id,product_id,snapshot_date AS analysis_date,
- SUM(inventory_value_eur) AS known_value_eur,
- COUNT(*) AS inventory_rows,COUNT(inventory_value_eur) AS valued_rows
- FROM fact_inventory_snapshots GROUP BY warehouse_id,product_id,snapshot_date
+  SELECT warehouse_id, product_id,
+         snapshot_date AS analysis_date,
+         SUM(inventory_value_eur) AS known_value_eur,
+         COUNT(*) AS inventory_rows,
+         COUNT(inventory_value_eur) AS valued_rows
+  FROM fact_inventory_snapshots
+  GROUP BY warehouse_id, product_id, snapshot_date
 ), keys AS (
- SELECT warehouse_id,product_id,analysis_date FROM o
- UNION SELECT warehouse_id,product_id,analysis_date FROM i
+  SELECT warehouse_id, product_id, analysis_date FROM o
+  UNION
+  SELECT warehouse_id, product_id, analysis_date FROM i
 )
-SELECT k.*,COALESCE(o.order_count,0) AS order_count,
- COALESCE(o.order_amount_eur,0) AS order_amount_eur,
- o.duration_sum_min,o.duration_count,i.known_value_eur,i.inventory_rows,i.valued_rows,
- CASE WHEN i.inventory_rows=i.valued_rows THEN i.known_value_eur END AS full_value_eur
-FROM keys k LEFT JOIN o USING(warehouse_id,product_id,analysis_date)
-LEFT JOIN i USING(warehouse_id,product_id,analysis_date);
+SELECT k.*,
+       COALESCE(o.order_count, 0) AS order_count,
+       COALESCE(o.order_amount_eur, 0) AS order_amount_eur,
+       o.duration_sum_min, o.duration_count,
+       i.known_value_eur, i.inventory_rows, i.valued_rows,
+       CASE WHEN i.inventory_rows = i.valued_rows
+            THEN i.known_value_eur END AS full_value_eur
+FROM keys k
+LEFT JOIN o USING (warehouse_id, product_id, analysis_date)
+LEFT JOIN i USING (warehouse_id, product_id, analysis_date);
 CREATE VIEW operations_view AS
 SELECT o.*,w.warehouse_name,p.product_name,c.customer_name,
  '2026-09-15T06:00:00Z'::timestamptz AS knowledge_cutoff

@@ -24,10 +24,10 @@ CREATE TABLE order_fact(
         warehouse_id TEXT NOT NULL REFERENCES warehouse_dimension,
         product_id TEXT NOT NULL REFERENCES product_dimension,
         received_date TEXT NOT NULL REFERENCES date_dimension,
-        processed_date TEXT NOT NULL REFERENCES date_dimension,
-        received_at TEXT NOT NULL, processed_at TEXT NOT NULL, available_at TEXT NOT NULL,
+        processed_date TEXT REFERENCES date_dimension,
+        received_at TEXT NOT NULL, processed_at TEXT, available_at TEXT NOT NULL,
         processing_group TEXT NOT NULL, currency TEXT NOT NULL CHECK(currency='EUR'),
-        order_amount_cent INTEGER NOT NULL, duration_min REAL NOT NULL,
+        order_amount_cent INTEGER NOT NULL, duration_min REAL,
         order_amount_eur GENERATED ALWAYS AS (order_amount_cent / 100.0) VIRTUAL);
 INSERT INTO "order_fact" VALUES('4711','1','101','301','201','2026-09-14','2026-09-14','2026-09-14T09:00:00Z','2026-09-14T09:30:00Z','2026-09-14T09:31:00Z','STANDARD','EUR',10000,30.0);
 INSERT INTO "order_fact" VALUES('4712','1','102','301','201','2026-09-14','2026-09-14','2026-09-14T10:00:00Z','2026-09-14T11:30:00Z','2026-09-14T11:31:00Z','PRUEFBEDARF','EUR',20000,90.0);
